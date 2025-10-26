@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "776049317743",
+    "project_id": "stokkontrol-fb6d2",
+    "storage_bucket": "stokkontrol-fb6d2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:776049317743:android:4b305b54aa209db4f37a9a",
+        "android_client_info": {
+          "package_name": "com.example.myapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAZJbyuwBkgE9mz7fAYb4XK_7cSUwXGKQw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
