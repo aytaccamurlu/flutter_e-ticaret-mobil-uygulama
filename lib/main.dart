@@ -23,6 +23,7 @@ class Product {
   final double price;
   final String category;
   final String image;
+  final String description;
 
   Product({
     required this.id,
@@ -30,6 +31,7 @@ class Product {
     required this.price,
     required this.category,
     required this.image,
+    required this.description,
   });
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
@@ -38,6 +40,7 @@ class Product {
         price: (json['price'] as num).toDouble(),
         category: json['category'],
         image: json['image'],
+        description: json['description'] ?? "",
       );
 }
 
@@ -112,7 +115,6 @@ class _MyAppState extends State<MyApp> {
         title: Row(
           children: [
             Image.asset('assets/images/logo.png', width: 30, height: 30),
-            const SizedBox(width: 10),
             const SizedBox(width: 10),
             const Text(
               "E-Ticaret",
@@ -206,13 +208,11 @@ class _MyAppState extends State<MyApp> {
     );
   }
 
-  // ----------------- Mobil ve Desktop Kategoriler -----------------
   Widget buildMobileLayout() {
     final screenWidth = MediaQuery.of(context).size.width;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Soldaki kategori listesi
         Container(
           width: screenWidth * 0.28,
           color: Colors.indigo.shade50,
@@ -328,7 +328,6 @@ class _MyAppState extends State<MyApp> {
     );
   }
 
-  // ----------------- Ürün Listesi -----------------
   Widget buildHomePage({bool isMobile = false}) {
     final filtered = products.where((p) {
       final matchCategory =
@@ -377,23 +376,30 @@ class _MyAppState extends State<MyApp> {
                   textAlign: TextAlign.center,
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                '${p.price.toStringAsFixed(2)} ₺',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
-              ),
-              const SizedBox(height: 4),
-              ElevatedButton.icon(
-                icon: const Icon(Icons.add_shopping_cart, size: 18),
-                label: const Text("Sepete Ekle"),
-                onPressed: () {
-                  setState(() {
-                    cart[p.id] = (cart[p.id] ?? 0) + 1;
-                  });
-                },
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  ElevatedButton(
+                    child: const Text("Detay"),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ProductDetailPage(
+                            product: p,
+                            categoryName:
+                                categoryTranslations[p.category] ?? p.category,
+                            onAddToCart: () {
+                              setState(() {
+                                cart[p.id] = (cart[p.id] ?? 0) + 1;
+                              });
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),
@@ -402,7 +408,6 @@ class _MyAppState extends State<MyApp> {
     );
   }
 
-  // ----------------- Sepet Sayfası -----------------
   Widget buildCartPage() {
     final cartItems = products
         .where((p) => cart.containsKey(p.id))
@@ -556,6 +561,117 @@ class _MyAppState extends State<MyApp> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class ProductDetailPage extends StatelessWidget {
+  final Product product;
+  final String categoryName;
+  final VoidCallback onAddToCart; // sepete ekleme fonksiyonu
+
+  const ProductDetailPage({
+    super.key,
+    required this.product,
+    required this.categoryName,
+    required this.onAddToCart,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Basit Türkçe açıklama çevirisi
+    String descriptionTr = product.description
+        .replaceAll("men", "erkek")
+        .replaceAll("women", "kadın")
+        .replaceAll("clothing", "giyim")
+        .replaceAll("jewelery", "takı")
+        .replaceAll("cotton", "pamuk")
+        .replaceAll("comfortable", "rahat")
+        .replaceAll("great", "harika")
+        .replaceAll("product", "ürün")
+        .replaceAll("perfect", "mükemmel");
+
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.indigo.shade800,
+        title: const Text("Ürün Detayı"),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Image.network(
+                product.image,
+                height: 250,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              product.title,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "Kategori: $categoryName",
+              style: const TextStyle(fontSize: 16, color: Colors.grey),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "Fiyat: ${product.price.toStringAsFixed(2)} ₺",
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.green,
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              "Açıklama:",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              descriptionTr.isEmpty
+                  ? "Bu ürün hakkında açıklama bulunmamaktadır."
+                  : product.description,
+              style: const TextStyle(fontSize: 16),
+            ),
+            const SizedBox(height: 24),
+            Center(
+              child: ElevatedButton.icon(
+                icon: const Icon(Icons.add_shopping_cart),
+                label: const Text(
+                  "Sepete Ekle",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  onAddToCart(); // ana sayfadaki sepete ekler
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Ürün sepete eklendi!"),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
     );
   }
 }
